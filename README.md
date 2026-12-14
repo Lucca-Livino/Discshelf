@@ -23,13 +23,16 @@ Discshelf é uma estante digital de álbuns. Catalogue o que você ouve, escreva
 
 ### Criar conta
 
-Na tela de cadastro, informe nome, e-mail e senha.
+Na tela de cadastro, informe nome, e-mail e senha, ou use **Cadastrar com o Google**.
 
 ![Criar conta](public/criar%20%20conta.png)
 
 ### Entrar
 
-Depois é só logar com e-mail e senha. Sua sessão fica salva no navegador.
+Depois é só logar com e-mail e senha, ou com o Google. Sua sessão fica salva no navegador.
+
+Se já existe uma conta com o mesmo e-mail do Google, o login pelo Google entra nela e passa a ser o
+jeito de acessar (a senha antiga é descartada).
 
 ![Login](public/login.png)
 
@@ -138,5 +141,25 @@ No gráfico de pizza de **gêneros**, clique em uma fatia (ou na legenda) para a
 ### Editar conta
 
 Ainda no Profile, você atualiza nome, e-mail e senha, ou deleta a conta.
+
+---
+
+## Rodar o projeto
+
+Precisa da API (`Discshelf_api`) rodando. Copie `.env.example` para `.env.local` e preencha:
+
+| Variável | Descrição |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | URL da API (local: `http://localhost:3333`) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | OAuth Client ID (tipo Web) do Google, mesmo valor do `GOOGLE_CLIENT_ID` da API. Vazio esconde o botão do Google |
+
+No [Google Cloud Console](https://console.cloud.google.com/apis/credentials), cadastre em
+**Authorized JavaScript origins** cada origem do front (`http://localhost:3000` e o domínio de
+produção). Variáveis `NEXT_PUBLIC_*` entram no build: mudou, refaça o deploy.
+
+```bash
+npm install
+npm run dev
+```
 
 
