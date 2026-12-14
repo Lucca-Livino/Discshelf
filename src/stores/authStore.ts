@@ -8,6 +8,8 @@ export interface User {
   name: string
   email: string
   role: string
+  /** false em conta só Google. Ausente em sessão salva antes do campo existir. */
+  temSenha?: boolean
 }
 
 /** Resposta de POST /auth/login e POST /auth/google. */

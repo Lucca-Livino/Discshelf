@@ -7,6 +7,7 @@ import {
   PieChart, Pie, Cell,
 } from 'recharts'
 import { useAuthStore } from '@/stores/authStore'
+import type { User } from '@/stores/authStore'
 import { useLists } from '@/hooks/useLists'
 import { useStats } from '@/hooks/useStats'
 import { useCatalogAll } from '@/hooks/useCatalog'
@@ -73,6 +74,10 @@ const PieTooltip = ({ active, payload }: any) => {
   )
 }
 
+function mensagemDeErro(erro: unknown) {
+  return erro instanceof Error ? erro.message : undefined
+}
+
 export default function ProfilePage() {
   const router = useRouter()
   const { user, setAuth, clearAuth } = useAuthStore()
@@ -90,9 +95,13 @@ export default function ProfilePage() {
   const [name, setName] = useState(user?.name ?? '')
   const [email, setEmail] = useState(user?.email ?? '')
   const [password, setPassword] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
   const [savingName, setSavingName] = useState(false)
   const [savingEmail, setSavingEmail] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
+
+  // conta só Google: email e senha vêm do Google e a API recusa a troca
+  const contaGoogle = user?.temSenha === false
 
   const totalLists = listsData?.data?.length ?? 0
 
@@ -107,10 +116,8 @@ export default function ProfilePage() {
     if (!name.trim() || name === user?.name) return
     setSavingName(true)
     try {
-      const data = await api.patch<{ user: { id: string; name: string; email: string; role: string } }>(
-        '/users/me', { name }
-      )
-      setAuth(useAuthStore.getState().token!, data.user)
+      const atualizado = await api.patch<User>('/users/me', { name })
+      setAuth(useAuthStore.getState().token!, atualizado)
       toast({ title: 'Nome atualizado!' })
     } catch {
       toast({ variant: 'destructive', title: 'Erro ao salvar' })
@@ -120,30 +127,30 @@ export default function ProfilePage() {
   }
 
   async function saveEmail() {
-    if (!email.trim() || email === user?.email) return
+    if (!email.trim() || email === user?.email || !currentPassword) return
     setSavingEmail(true)
     try {
-      const data = await api.patch<{ user: { id: string; name: string; email: string; role: string } }>(
-        '/users/me', { email }
-      )
-      setAuth(useAuthStore.getState().token!, data.user)
+      const atualizado = await api.patch<User>('/users/me', { email, currentPassword })
+      setAuth(useAuthStore.getState().token!, atualizado)
+      setCurrentPassword('')
       toast({ title: 'Email atualizado!' })
-    } catch {
-      toast({ variant: 'destructive', title: 'Erro ao salvar' })
+    } catch (erro) {
+      toast({ variant: 'destructive', title: 'Erro ao salvar', description: mensagemDeErro(erro) })
     } finally {
       setSavingEmail(false)
     }
   }
 
   async function savePassword() {
-    if (!password) return
+    if (!password || !currentPassword) return
     setSavingPassword(true)
     try {
-      await api.patch('/users/me', { password })
+      await api.patch('/users/me', { password, currentPassword })
       setPassword('')
+      setCurrentPassword('')
       toast({ title: 'Senha atualizada!' })
-    } catch {
-      toast({ variant: 'destructive', title: 'Erro ao salvar' })
+    } catch (erro) {
+      toast({ variant: 'destructive', title: 'Erro ao salvar', description: mensagemDeErro(erro) })
     } finally {
       setSavingPassword(false)
     }
@@ -349,44 +356,79 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-text-muted text-xs mb-1">Email</label>
-            <div className="flex gap-2">
+          {contaGoogle ? (
+            <div>
+              <label htmlFor="perfil-email" className="block text-text-muted text-xs mb-1">Email</label>
               <input
+                id="perfil-email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 px-3 py-2 bg-bg-elevated border border-border-subtle text-text-primary text-sm rounded-[4px] focus:outline-none focus:border-accent"
+                value={user?.email ?? ''}
+                readOnly
+                className="w-full px-3 py-2 bg-bg-elevated border border-border-subtle text-text-muted text-sm rounded-[4px] focus:outline-none"
               />
-              <button
-                onClick={saveEmail}
-                disabled={savingEmail || email === user?.email}
-                className="px-3 py-2 bg-bg-elevated hover:bg-white/10 text-text-primary text-sm rounded-[4px] transition-colors disabled:opacity-40"
-              >
-                {savingEmail ? '...' : 'Salvar'}
-              </button>
+              <p className="text-text-muted text-xs mt-1">
+                Conta do Google: email e senha são gerenciados pelo Google.
+              </p>
             </div>
-          </div>
+          ) : (
+            <>
+              <div>
+                <label htmlFor="perfil-email" className="block text-text-muted text-xs mb-1">Email</label>
+                <div className="flex gap-2">
+                  <input
+                    id="perfil-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 px-3 py-2 bg-bg-elevated border border-border-subtle text-text-primary placeholder-text-muted text-sm rounded-[4px] focus:outline-none focus:border-accent"
+                  />
+                  <button
+                    onClick={saveEmail}
+                    disabled={savingEmail || email === user?.email || !currentPassword}
+                    className="px-3 py-2 bg-bg-elevated hover:bg-white/10 text-text-primary text-sm rounded-[4px] transition-colors disabled:opacity-40"
+                  >
+                    {savingEmail ? '...' : 'Salvar'}
+                  </button>
+                </div>
+              </div>
 
-          <div>
-            <label className="block text-text-muted text-xs mb-1">Nova senha</label>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nova senha"
-                className="flex-1 px-3 py-2 bg-bg-elevated border border-border-subtle text-text-primary placeholder-text-muted text-sm rounded-[4px] focus:outline-none focus:border-accent"
-              />
-              <button
-                onClick={savePassword}
-                disabled={savingPassword || !password}
-                className="px-3 py-2 bg-bg-elevated hover:bg-white/10 text-text-primary text-sm rounded-[4px] transition-colors disabled:opacity-40"
-              >
-                {savingPassword ? '...' : 'Salvar'}
-              </button>
-            </div>
-          </div>
+              <div>
+                <label htmlFor="perfil-nova-senha" className="block text-text-muted text-xs mb-1">Nova senha</label>
+                <div className="flex gap-2">
+                  <input
+                    id="perfil-nova-senha"
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Nova senha"
+                    className="flex-1 px-3 py-2 bg-bg-elevated border border-border-subtle text-text-primary placeholder-text-muted text-sm rounded-[4px] focus:outline-none focus:border-accent"
+                  />
+                  <button
+                    onClick={savePassword}
+                    disabled={savingPassword || !password || !currentPassword}
+                    className="px-3 py-2 bg-bg-elevated hover:bg-white/10 text-text-primary text-sm rounded-[4px] transition-colors disabled:opacity-40"
+                  >
+                    {savingPassword ? '...' : 'Salvar'}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="perfil-senha-atual" className="block text-text-muted text-xs mb-1">Senha atual</label>
+                <input
+                  id="perfil-senha-atual"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Senha atual"
+                  className="w-full px-3 py-2 bg-bg-elevated border border-border-subtle text-text-primary placeholder-text-muted text-sm rounded-[4px] focus:outline-none focus:border-accent"
+                />
+                <p className="text-text-muted text-xs mt-1">Obrigatória para trocar email ou senha.</p>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="pt-4">
