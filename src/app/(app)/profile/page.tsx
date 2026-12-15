@@ -96,6 +96,8 @@ export default function ProfilePage() {
   const [email, setEmail] = useState(user?.email ?? '')
   const [password, setPassword] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
+  // URL do Google expirada ou bloqueada: volta para as iniciais
+  const [fotoFalhou, setFotoFalhou] = useState(false)
   const [savingName, setSavingName] = useState(false)
   const [savingEmail, setSavingEmail] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
@@ -177,8 +179,19 @@ export default function ProfilePage() {
 
       {/* Header do perfil */}
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center shrink-0">
-          <span className="text-text-primary font-semibold text-xl">{initials}</span>
+        <div className="w-14 h-14 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center shrink-0 overflow-hidden">
+          {user?.fotoUrl && !fotoFalhou ? (
+            // eslint-disable-next-line @next/next/no-img-element -- foto externa do Google, sem otimização do Next
+            <img
+              src={user.fotoUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setFotoFalhou(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-text-primary font-semibold text-xl">{initials}</span>
+          )}
         </div>
         <div>
           <p className="text-xl font-bold text-text-primary">{user?.name}</p>
