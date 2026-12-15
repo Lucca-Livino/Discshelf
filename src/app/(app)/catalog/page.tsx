@@ -58,7 +58,7 @@ export default function CatalogPage() {
   const [showSearch, setShowSearch] = useState(false)
   const [sortKey, setSortKey] = useState<SortKey>('custom')
 
-  // ordem custom (position) mantida localmente — fonte de verdade pro drag
+  // ordem custom (position) mantida localmente - fonte de verdade pro drag
   const [order, setOrder] = useState<CatalogAlbum[]>([])
   useEffect(() => {
     if (data?.data) setOrder(data.data)

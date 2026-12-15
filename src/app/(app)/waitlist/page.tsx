@@ -53,7 +53,7 @@ export default function WaitlistPage() {
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Listening Queue</h1>
           <p className="text-text-muted text-sm font-mono mt-0.5">
-            {isLoading ? '—' : items.length} álbum{items.length !== 1 ? 's' : ''}
+            {isLoading ? '-' : items.length} álbum{items.length !== 1 ? 's' : ''}
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default function WaitlistPage() {
         </div>
       ) : (
         <>
-          {/* Desktop grid — igual à shelf */}
+          {/* Desktop grid - igual à shelf */}
           <div className="hidden md:block">
             <AlbumGrid>
               {items.map((entry) => (

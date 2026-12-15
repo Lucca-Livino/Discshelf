@@ -47,7 +47,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen min-h-dvh">
-      {/* Sidebar — desktop only */}
+      {/* Sidebar - desktop only */}
       <aside className={`${sidebarOpen ? 'md:flex' : 'md:hidden'} hidden w-56 shrink-0 bg-bg-secondary border-r border-border-subtle flex-col`}>
         <div className="px-6 py-6 border-b border-border-subtle flex items-center justify-between">
           <h1 className="text-lg font-bold text-text-primary tracking-tight">Discshelf</h1>
@@ -105,7 +105,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* Bottom nav — mobile only */}
+      {/* Bottom nav - mobile only */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-bg-secondary border-t border-border-subtle flex items-stretch z-40">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + '/')
