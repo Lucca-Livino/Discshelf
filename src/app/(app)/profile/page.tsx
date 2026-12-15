@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LogOut } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -158,6 +159,11 @@ export default function ProfilePage() {
     }
   }
 
+  function handleLogout() {
+    clearAuth()
+    router.push('/login')
+  }
+
   async function handleDeleteAccount() {
     if (!confirm('Deletar sua conta permanentemente? Esta ação não pode ser desfeita.')) return
     try {
@@ -201,8 +207,8 @@ export default function ProfilePage() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-3 gap-2">
-        <StatCard label="Albums" value={stats?.totalAlbums ?? '—'} />
-        <StatCard label="Reviews" value={stats?.totalReviews ?? '—'} />
+        <StatCard label="Albums" value={stats?.totalAlbums ?? '-'} />
+        <StatCard label="Reviews" value={stats?.totalReviews ?? '-'} />
         <StatCard label="Lists" value={totalLists} />
       </div>
 
@@ -444,7 +450,14 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <div className="pt-4">
+        <div className="pt-4 flex flex-wrap gap-3">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-text-primary bg-bg-elevated hover:bg-white/10 border border-border-subtle rounded-[4px] transition-colors"
+          >
+            <LogOut size={16} />
+            Sair
+          </button>
           <button
             onClick={handleDeleteAccount}
             className="px-4 py-2 text-sm text-accent hover:text-white hover:bg-accent border border-accent/30 hover:border-accent rounded-[4px] transition-colors"
