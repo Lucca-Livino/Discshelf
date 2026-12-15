@@ -104,7 +104,7 @@ export function ReviewModal({ album, open, onClose }: ReviewModalProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="w-full max-w-[480px] p-0 overflow-hidden rounded-none max-h-[95dvh] overflow-y-auto">
-        <DialogTitle className="sr-only">{album.title} — Review</DialogTitle>
+        <DialogTitle className="sr-only">{album.title} - Review</DialogTitle>
 
         <div className="relative w-full aspect-square shrink-0">
           <Image

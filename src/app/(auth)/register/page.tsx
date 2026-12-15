@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { api } from '@/lib/api'
-import { useAuthStore } from '@/stores/authStore'
+import { useAuthStore, type RespostaAuth } from '@/stores/authStore'
+import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton'
 import { toast } from '@/hooks/useToast'
 
 export default function RegisterPage() {
@@ -20,10 +21,7 @@ export default function RegisterPage() {
     setLoading(true)
     try {
       await api.post('/auth/register', { name, email, password })
-      const data = await api.post<{ token: string; user: { id: string; name: string; email: string; role: string } }>(
-        '/auth/login',
-        { email, password }
-      )
+      const data = await api.post<RespostaAuth>('/auth/login', { email, password })
       setAuth(data.token, data.user)
       router.push('/catalog')
     } catch (err) {
@@ -73,6 +71,8 @@ export default function RegisterPage() {
             {loading ? 'Criando conta...' : 'Criar conta'}
           </button>
         </div>
+
+        <GoogleLoginButton texto="signup_with" />
 
         <p className="text-text-muted text-sm mt-6 text-center">
           Já tem conta?{' '}

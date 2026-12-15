@@ -66,7 +66,7 @@ export default function ListDetailPage() {
   const list: ListDetail | undefined = data?.list
   const type: ListType = list?.type ?? 'album'
 
-  // ordem local (position) — fonte de verdade pro drag
+  // ordem local (position) - fonte de verdade pro drag
   const [order, setOrder] = useState<ListItem[]>([])
   useEffect(() => {
     if (list?.items) setOrder(list.items)

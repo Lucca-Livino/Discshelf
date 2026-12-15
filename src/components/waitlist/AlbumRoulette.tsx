@@ -9,7 +9,7 @@ const TILE_SIZE = 140
 const TILE_GAP = 8
 const TILE_FULL = TILE_SIZE + TILE_GAP  // 148
 const VISIBLE = 3
-const CONTAINER_W = TILE_FULL * VISIBLE - TILE_GAP  // 436px — cabe em max-w-xl (576) com px-5
+const CONTAINER_W = TILE_FULL * VISIBLE - TILE_GAP  // 436px - cabe em max-w-xl (576) com px-5
 const CENTER = CONTAINER_W / 2
 const SPIN_REPEATS = 8
 
